@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrepreneur Dashboard | FundBridge</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .startup-card, .campaign-card {
+            border: 1px solid #e1e7ed;
+            border-radius: 10px;
+            padding: 18px;
+            margin: 18px 0;
+            text-align: left;
+        }
+
+        .campaign-card {
+            background: #f8fbfd;
+        }
+
+        .startup-button {
+            display: inline-block;
+            padding: 10px 16px;
+            margin: 5px;
+            border-radius: 6px;
+            background: #246b8e;
+            color: white;
+            text-decoration: none;
+        }
+
+        .startup-button:hover {
+            background: #174d6b;
+        }
+
+        .section-title {
+            margin-top: 30px;
+        }
+
+        .campaign-status {
+            text-transform: capitalize;
+            color: #246b8e;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="auth-container">
+
+    <div class="auth-card" style="max-width: 900px;">
+
+        <h1>Entrepreneur Dashboard</h1>
+
+        <p>
+            Welcome, {{ session.get('full_name') }}!
+            Manage your startups and fundraising activities here.
+        </p>
+
+        <hr>
+
+        <h2>My Startups</h2>
+
+        <a href="{{ url_for('add_startup') }}" class="startup-button">
+            + Register New Startup
+        </a>
+
+        <a href="{{ url_for('add_campaign') }}" class="startup-button">
+            + Create Campaign
+        </a>
+
+        {% if startups %}
+
+            {% for startup in startups %}
+
+                <div class="startup-card">
+
+                    <h3>{{ startup.startup_name }}</h3>
+
+                    <p>{{ startup.description }}</p>
+
+                    <p>
+                        <strong>Founded Year:</strong>
+                        {{ startup.founded_year or 'Not specified' }}
+                    </p>
+
+                    <p>
+                        <strong>Startup ID:</strong>
+                        {{ startup.startup_id }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>You have not registered any startups yet.</p>
+
+        {% endif %}
+
+        <hr>
+
+        <h2 class="section-title">My Campaigns</h2>
+
+        {% if campaigns %}
+
+            {% for campaign in campaigns %}
+
+                <div class="campaign-card">
+
+                    <h3>{{ campaign.title }}</h3>
+
+                    <p>
+                        <strong>Funding Goal:</strong>
+                        ₹{{ "%.2f"|format(campaign.funding_goal) }}
+                    </p>
+
+                    <p>
+                        <strong>Campaign Status:</strong>
+                        <span class="campaign-status">
+                            {{ campaign.campaign_status }}
+                        </span>
+                    </p>
+
+                    <p>
+                        <strong>Approval:</strong>
+                        {{ campaign.approval_status }}
+                    </p>
+
+                    <a href="{{ url_for('manage_milestones', campaign_id=campaign.campaign_id) }}"
+                       class="startup-button">
+                        Manage Milestones
+                    </a>
+
+                    <a href="{{ url_for('manage_fund_utilization', campaign_id=campaign.campaign_id) }}"
+   class="startup-button">
+    Manage Fund Utilization
+</a>
+
+
+<a href="{{ url_for('manage_campaign_updates', campaign_id=campaign.campaign_id) }}"
+   class="startup-button">
+    Manage Campaign Updates
+</a>
+
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>You haven't created any campaigns yet.</p>
+
+        {% endif %}
+
+        <hr>
+
+        <a href="{{ url_for('home') }}">Explore FundBridge</a>
+
+        <br><br>
+
+        <a href="{{ url_for('auth.logout') }}">Logout</a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

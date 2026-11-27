@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Campaign Updates | FundBridge</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .updates-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .updates-header {
+            margin-bottom: 30px;
+        }
+
+        .update-form {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            margin-bottom: 35px;
+        }
+
+        .update-form input,
+        .update-form textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 18px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .update-form textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .update-card {
+            background: #ffffff;
+            border-left: 4px solid #4169e1;
+            padding: 22px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+        }
+
+        .update-card h3 {
+            margin-top: 0;
+        }
+
+        .update-date {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .update-content {
+            white-space: pre-line;
+            line-height: 1.7;
+        }
+
+        .empty-updates {
+            text-align: center;
+            padding: 30px;
+            background: #f7f7f7;
+            border-radius: 10px;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">FundBridge</div>
+
+    <div class="nav-links">
+        <a href="/entrepreneur/dashboard">Dashboard</a>
+        <a href="/dashboard">Home</a>
+        <a href="{{ url_for('auth.logout') }}">Logout</a>
+    </div>
+</nav>
+
+<div class="updates-container">
+
+    <a href="/entrepreneur/dashboard" class="back-button">
+        ← Back to Dashboard
+    </a>
+
+    <div class="updates-header">
+        <h1>Campaign Updates</h1>
+        <h2>{{ campaign.title }}</h2>
+        <p>Keep your contributors informed about your startup's progress.</p>
+    </div>
+
+    <!-- Post New Update -->
+    <div class="update-form">
+
+        <h2>Post a New Update</h2>
+
+        <form method="POST">
+
+            <label for="update_title">Update Title</label>
+
+            <input type="text"
+                   id="update_title"
+                   name="update_title"
+                   maxlength="150"
+                   placeholder="Enter update title"
+                   required>
+
+            <label for="update_content">Update Description</label>
+
+            <textarea id="update_content"
+                      name="update_content"
+                      placeholder="Describe your campaign progress..."
+                      required></textarea>
+
+            <button type="submit" class="startup-button">
+                Publish Update
+            </button>
+
+        </form>
+    </div>
+
+    <!-- Previous Updates -->
+    <section>
+
+        <h2>Previous Updates</h2>
+
+        {% if updates %}
+
+            {% for update in updates %}
+
+                <div class="update-card">
+
+                    <h3>{{ update.update_title }}</h3>
+
+                    <div class="update-date">
+                        Posted on {{ update.posted_at }}
+                    </div>
+
+                    <div class="update-content">
+                        {{ update.update_content }}
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-updates">
+                <h3>No updates posted yet</h3>
+                <p>Your campaign updates will appear here after you publish them.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+</body>
+</html>

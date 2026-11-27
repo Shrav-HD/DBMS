@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FundBridge | Activity Log</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">FundBridge</div>
+
+        <div class="nav-links">
+            <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+            <a href="{{ url_for('auth.logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <main class="dashboard-container">
+
+        <section class="dashboard-heading">
+            <h1>Activity Log</h1>
+            <p>Recent platform activity stored in MongoDB.</p>
+        </section>
+
+        <!-- Summary built with a MongoDB aggregation pipeline -->
+        <section class="user-table-section">
+
+            <h2>Count by Action</h2>
+
+            {% if action_counts %}
+
+            <div class="table-responsive">
+
+                <table class="admin-user-table">
+
+                    <thead>
+                        <tr>
+                            <th>Action</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in action_counts %}
+                        <tr>
+                            <td>{{ item._id }}</td>
+                            <td>{{ item.total }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+                <p>No activity recorded yet.</p>
+
+            {% endif %}
+
+        </section>
+
+        <!-- Latest 100 logs -->
+        <section class="user-table-section">
+
+            <h2>Latest Activity (last 100)</h2>
+
+            {% if logs %}
+
+            <div class="table-responsive">
+
+                <table class="admin-user-table">
+
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>User ID</th>
+                            <th>Role</th>
+                            <th>Action</th>
+                            <th>Details</th>
+                            <th>IP Address</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td>
+                                {{ log.created_at.strftime('%d-%m-%Y %H:%M:%S') if log.created_at else 'N/A' }}
+                            </td>
+                            <td>{{ log.user_id if log.user_id is not none else '-' }}</td>
+                            <td>{{ log.role|title if log.role else '-' }}</td>
+                            <td>{{ log.action }}</td>
+                            <td>
+                                {% for key, value in (log.details or {}).items() %}
+                                    {{ key }}: {{ value }}{% if not loop.last %}, {% endif %}
+                                {% endfor %}
+                            </td>
+                            <td>{{ log.ip_address or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+                <p>No activity recorded yet.</p>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</body>
+</html>

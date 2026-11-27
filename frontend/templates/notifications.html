@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Notifications | FundBridge</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .notification-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .notification-header {
+            margin-bottom: 25px;
+        }
+
+        .notification-card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+            border-left: 4px solid #d0d0d0;
+        }
+
+        .notification-card.unread {
+            border-left-color: #245db5;
+            background: #f5f9ff;
+        }
+
+        .notification-card.read {
+            border-left-color: #c5c5c5;
+        }
+
+        .notification-message {
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .notification-date {
+            color: #777;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .notification-status {
+            display: inline-block;
+            font-size: 12px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            margin-top: 10px;
+        }
+
+        .unread-status {
+            background: #e3edff;
+            color: #245db5;
+        }
+
+        .read-status {
+            background: #eeeeee;
+            color: #666666;
+        }
+
+        .empty-notifications {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">FundBridge</div>
+
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="{{ url_for('auth.logout') }}">Logout</a>
+    </div>
+</nav>
+
+<div class="notification-container">
+
+    <a href="/dashboard" class="back-button">
+        ← Back to Dashboard
+    </a>
+
+    <div class="notification-header">
+        <h1>Notifications</h1>
+        <p>Stay updated with the latest activity on campaigns you support.</p>
+    </div>
+
+    {% if notifications %}
+
+        {% for notification in notifications %}
+
+            <div class="notification-card
+                {% if notification.is_read %}read{% else %}unread{% endif %}">
+
+                <div class="notification-message">
+                    {{ notification.notification_text }}
+                </div>
+
+                <div class="notification-date">
+                    {{ notification.created_at }}
+                </div>
+
+                {% if notification.is_read %}
+
+                    <span class="notification-status read-status">
+                        Read
+                    </span>
+
+                {% else %}
+
+                    <span class="notification-status unread-status">
+                        Unread
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-notifications">
+            <h2>No notifications yet</h2>
+
+            <p>
+                When campaigns you support post updates,
+                your notifications will appear here.
+            </p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

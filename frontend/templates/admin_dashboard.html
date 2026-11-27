@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FundBridge | Admin Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">FundBridge</div>
+
+        <div class="nav-links">
+            <span>Admin Portal</span>
+            <a href="/admin/users">Manage Users</a>
+            <a href="/admin/transactions">Transactions</a>
+            <a href="/admin/activity">Activity Log</a>
+            <a href="{{ url_for('auth.logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <main class="dashboard-container">
+
+        <!-- Reports Button -->
+        <section class="admin-action-buttons">
+            <a href="{{ url_for('admin_reports') }}" class="startup-button">
+                View Reports & Analytics
+            </a>
+        </section>
+
+        <!-- Admin Statistics -->
+        <section class="admin-stats">
+
+            <div class="admin-stat-card">
+                <h3>Total Users</h3>
+                <p>{{ stats.total_users }}</p>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>Total Campaigns</h3>
+                <p>{{ stats.total_campaigns }}</p>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>Pending Approvals</h3>
+                <p>{{ stats.pending_campaigns }}</p>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>Successful Contributions</h3>
+                <p>₹{{ "%.2f"|format(stats.total_funds) }}</p>
+            </div>
+
+        </section>
+
+        <!-- Campaigns Awaiting Approval -->
+        <section class="admin-campaign-section">
+
+            <h2>Campaigns Awaiting Approval</h2>
+
+            {% if pending_campaigns %}
+
+                {% for campaign in pending_campaigns %}
+
+                    <div class="admin-campaign-card">
+
+                        <h3>{{ campaign.title }}</h3>
+
+                        <p>
+                            <strong>Startup:</strong>
+                            {{ campaign.startup_name }}
+                        </p>
+
+                        <p>
+                            <strong>Entrepreneur:</strong>
+                            {{ campaign.entrepreneur_name }}
+                        </p>
+
+                        <p>
+                            <strong>Category:</strong>
+                            {{ campaign.category_name }}
+                        </p>
+
+                        <p>
+                            <strong>Funding Goal:</strong>
+                            ₹{{ "%.2f"|format(campaign.funding_goal) }}
+                        </p>
+
+                        <p>
+                            <strong>Start Date:</strong>
+                            {{ campaign.start_date }}
+                        </p>
+
+                        <p>
+                            <strong>Deadline:</strong>
+                            {{ campaign.end_date }}
+                        </p>
+
+                        <p>{{ campaign.summary }}</p>
+
+                        <span class="pending-label">
+                            Pending Approval
+                        </span>
+
+                        <div class="admin-action-buttons">
+
+                            <form method="POST"
+                                  action="{{ url_for('approve_campaign', campaign_id=campaign.campaign_id) }}">
+
+                                <button type="submit" class="approve-button">
+                                    Approve Campaign
+                                </button>
+
+                            </form>
+
+                            <form method="POST"
+                                  action="{{ url_for('reject_campaign', campaign_id=campaign.campaign_id) }}"
+                                  onsubmit="return confirm('Are you sure you want to reject this campaign?');">
+
+                                <button type="submit" class="reject-button">
+                                    Reject Campaign
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>No campaigns are waiting for approval.</p>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</body>
+</html>

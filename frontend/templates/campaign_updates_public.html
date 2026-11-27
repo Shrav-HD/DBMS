@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Campaign Updates | FundBridge</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .updates-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .updates-header {
+            margin-bottom: 30px;
+        }
+
+        .update-card {
+            background: white;
+            border-left: 4px solid #245db5;
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .update-card h3 {
+            margin-top: 0;
+        }
+
+        .update-date {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .update-content {
+            line-height: 1.7;
+            white-space: pre-line;
+        }
+
+        .empty-updates {
+            background: white;
+            text-align: center;
+            padding: 35px;
+            border-radius: 10px;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">FundBridge</div>
+
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="{{ url_for('auth.logout') }}">Logout</a>
+    </div>
+</nav>
+
+<div class="updates-container">
+
+    <a href="/campaign/{{ campaign.campaign_id }}"
+       class="back-button">
+        ← Back to Campaign
+    </a>
+
+    <div class="updates-header">
+        <h1>Campaign Updates</h1>
+
+        <h2>{{ campaign.title }}</h2>
+
+        <p>
+            Stay informed about the progress of this campaign.
+        </p>
+    </div>
+
+    <section>
+
+        <h2>Published Updates</h2>
+
+        {% if updates %}
+
+            {% for update in updates %}
+
+                <div class="update-card">
+
+                    <h3>{{ update.update_title }}</h3>
+
+                    <div class="update-date">
+                        Posted on {{ update.posted_at }}
+                    </div>
+
+                    <div class="update-content">
+                        {{ update.update_content }}
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-updates">
+                <h3>No updates available yet</h3>
+
+                <p>
+                    The entrepreneur hasn't posted any campaign updates yet.
+                    Please check again later.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+</body>
+</html>

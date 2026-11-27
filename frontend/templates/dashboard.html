@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | FundBridge</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <h2>FundBridge</h2>
+
+            <div class="nav-links">
+                <a href="/notifications">Notifications</a>
+                <a href="{{ url_for('home') }}">Explore Campaigns</a>
+                <a href="{{ url_for('auth.logout') }}">Logout</a>
+                
+            </div>
+        </div>
+    </nav>
+
+    <main class="dashboard-container">
+
+        <div class="dashboard-heading">
+            <h1>Welcome, {{ user_name }}!</h1>
+            <p>Your FundBridge dashboard</p>
+        </div>
+
+        {% if role == 'contributor' %}
+
+            <!-- Contributor Statistics -->
+            <section class="admin-stats">
+
+                <div class="admin-stat-card">
+                    <h3>Total Contributions</h3>
+                    <p>{{ contribution_stats.total_contributions }}</p>
+                </div>
+
+                <div class="admin-stat-card">
+                    <h3>Successfully Contributed</h3>
+                    <p>₹{{ "%.2f"|format(contribution_stats.total_successful_amount or 0) }}</p>
+                </div>
+
+                <div class="admin-stat-card">
+                    <h3>Pending Contributions</h3>
+                    <p>{{ contribution_stats.pending_contributions }}</p>
+                </div>
+
+            </section>
+
+            <!-- Contribution History -->
+            <section class="admin-campaign-section">
+
+                <div class="dashboard-heading">
+                    <h2>My Contribution History</h2>
+                    <p>Track your support for startups on FundBridge.</p>
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="admin-user-table">
+
+                        <thead>
+                            <tr>
+                                <th>Campaign</th>
+                                <th>Startup</th>
+                                <th>Amount</th>
+                                <th>Payment Method</th>
+                                <th>Transaction Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for contribution in contribution_history %}
+
+                                <tr>
+                                    <td>{{ contribution.campaign_title }}</td>
+                                    <td>{{ contribution.startup_name }}</td>
+                                    <td>₹{{ "%.2f"|format(contribution.amount) }}</td>
+                                    <td>{{ contribution.payment_method or "N/A" }}</td>
+
+                                    <td>
+                                        <span class="user-status {{ contribution.transaction_status or 'pending' }}">
+                                            {{ (contribution.transaction_status or 'pending')|capitalize }}
+                                        </span>
+                                    </td>
+
+                                    <td>{{ contribution.created_at }}</td>
+                                </tr>
+
+                            {% else %}
+
+                                <tr>
+                                    <td colspan="6">
+                                        You haven't made any contributions yet.
+                                        <a href="{{ url_for('home') }}">Explore campaigns</a>
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <div class="dashboard-heading">
+                <a href="{{ url_for('home') }}">Explore Campaigns & Support Startups</a>
+            </div>
+
+        {% elif role == 'entrepreneur' %}
+
+            <section class="admin-campaign-section">
+                <h2>Entrepreneur Dashboard</h2>
+                <p>Manage your startup and fundraising campaigns.</p>
+
+                <a href="{{ url_for('entrepreneur_dashboard') }}">
+                    Manage My Startup
+                </a>
+            </section>
+
+        {% elif role == 'admin' %}
+
+    <section class="general-admin-landing">
+
+        <div class="general-admin-welcome">
+            <span class="general-admin-badge">ADMINISTRATOR</span>
+
+            <h2>Welcome to FundBridge Admin</h2>
+
+            <p>
+                Your central workspace to manage users, review campaigns
+                and monitor platform activity.
+            </p>
+        </div>
+
+        <div class="general-admin-panel">
+
+            <div class="general-admin-icon">🛡️</div>
+
+            <h3>Admin Dashboard</h3>
+
+            <p>
+                Manage the FundBridge platform, oversee campaigns,
+                monitor transactions and keep everything running smoothly.
+            </p>
+
+            <a href="{{ url_for('admin_dashboard') }}"
+               class="general-admin-button">
+                Open Admin Portal →
+            </a>
+
+        </div>
+
+        <div class="general-admin-footer">
+            <span>🔐</span>
+            <p>Platform management and monitoring in one place.</p>
+        </div>
+
+    </section>
+
+{% endif %}
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fund Utilization | FundBridge</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        h1, h2, h3 {
+            color: #173b57;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        form {
+            display: grid;
+            gap: 15px;
+        }
+
+        button, .back-btn {
+            background: #246b8e;
+            color: white;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        button:hover, .back-btn:hover {
+            background: #174d6b;
+        }
+
+        .milestone-card {
+            border: 1px solid #e1e7ed;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .flash {
+            padding: 12px;
+            background: #e0f2fe;
+            border-radius: 7px;
+            margin-bottom: 10px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+        }
+
+        th {
+            background: #f1f5f9;
+        }
+
+        .progress-track {
+            background: #e5e7eb;
+            border-radius: 20px;
+            height: 12px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #2684a8;
+            height: 12px;
+            border-radius: 20px;
+        }
+
+        .summary {
+            background: #eff6ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>Fund Utilization</h1>
+
+        <h2>{{ campaign.title }}</h2>
+
+        <p>Startup: {{ campaign.startup_name }}</p>
+
+        <div class="summary">
+            <h3>Total Recorded Expenses</h3>
+            <p><strong>₹{{ "%.2f"|format(total_spent) }}</strong></p>
+        </div>
+
+        <a href="{{ url_for('entrepreneur_dashboard') }}" class="back-btn">
+            Back to Dashboard
+        </a>
+
+        <a href="{{ url_for('manage_milestones', campaign_id=campaign.campaign_id) }}"
+           class="back-btn">
+            Manage Milestones
+        </a>
+
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="card">
+                {% for message in messages %}
+                    <div class="flash">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="card">
+
+        <h2>Record a Campaign Expense</h2>
+
+        {% if milestones %}
+
+            <form method="POST">
+
+                <label>Select Milestone</label>
+
+                <select name="milestone_id" required>
+
+                    <option value="">-- Select Milestone --</option>
+
+                    {% for milestone in milestones %}
+
+                        <option value="{{ milestone.milestone_id }}">
+                            {{ milestone.milestone_title }}
+                            (Budget: ₹{{ "%.2f"|format(milestone.allocated_amount) }})
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <label>Expense Amount (₹)</label>
+
+                <input
+                    type="number"
+                    name="amount"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="Enter expense amount"
+                    required
+                >
+
+                <label>Expense Description</label>
+
+                <textarea
+                    name="expense_description"
+                    placeholder="Describe what the money was used for"
+                    required
+                ></textarea>
+
+                <label>Expense Date</label>
+
+                <input type="date" name="expense_date" required>
+
+                <label>Receipt Reference (Optional)</label>
+
+                <input
+                    type="text"
+                    name="receipt_reference"
+                    placeholder="Invoice number or receipt reference"
+                >
+
+                <button type="submit">Record Expense</button>
+
+            </form>
+
+        {% else %}
+
+            <p>Please create milestones before recording expenses.</p>
+
+        {% endif %}
+
+    </div>
+
+    <div class="card">
+
+        <h2>Milestone Budget Overview</h2>
+
+        {% for milestone in milestones %}
+
+            {% set spent = milestone.total_spent|float %}
+            {% set allocated = milestone.allocated_amount|float %}
+            {% set remaining = allocated - spent %}
+            {% set percentage = (spent / allocated * 100) if allocated > 0 else 0 %}
+
+            <div class="milestone-card">
+
+                <h3>{{ milestone.milestone_title }}</h3>
+
+                <p>
+                    <strong>Allocated:</strong>
+                    ₹{{ "%.2f"|format(allocated) }}
+                </p>
+
+                <p>
+                    <strong>Spent:</strong>
+                    ₹{{ "%.2f"|format(spent) }}
+                </p>
+
+                <p>
+                    <strong>Remaining:</strong>
+                    ₹{{ "%.2f"|format(remaining) }}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    {{ milestone.milestone_status.replace("_", " ")|title }}
+                </p>
+
+        <div class="progress-track">
+    <div class="progress-fill"
+         data-percentage="{{ percentage }}">
+    </div>
+</div>
+
+                <p>{{ "%.1f"|format(percentage) }}% of milestone budget utilized</p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="card">
+
+        <h2>Expense History</h2>
+
+        {% if expenses %}
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Milestone</th>
+                            <th>Expense</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                            <th>Receipt Reference</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for expense in expenses %}
+
+                            <tr>
+                                <td>{{ expense.milestone_title }}</td>
+                                <td>{{ expense.expense_description }}</td>
+                                <td>₹{{ "%.2f"|format(expense.amount) }}</td>
+                                <td>{{ expense.expense_date }}</td>
+                                <td>{{ expense.receipt_reference or "N/A" }}</td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p>No expenses have been recorded yet.</p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+<script>
+    document.querySelectorAll(".progress-fill").forEach(function(bar) {
+        let percentage = parseFloat(bar.dataset.percentage) || 0;
+
+        if (percentage > 100) {
+            percentage = 100;
+        }
+
+        if (percentage < 0) {
+            percentage = 0;
+        }
+
+        bar.style.width = percentage + "%";
+    });
+</script>
+</body>
+</html>

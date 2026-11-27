@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Campaign | FundBridge</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="auth-container">
+
+        <div class="auth-card">
+
+            <h1>Create a Campaign</h1>
+
+            <p>Share your idea and raise funds for your startup.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            {% if startups %}
+
+                <form method="POST">
+
+                    <label>Select Your Startup</label>
+                    <select name="startup_id" required>
+                        <option value="">Choose a startup</option>
+
+                        {% for startup in startups %}
+                            <option value="{{ startup.startup_id }}">
+                                {{ startup.startup_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <label>Campaign Category</label>
+                    <select name="category_id" required>
+                        <option value="">Choose a category</option>
+
+                        {% for category in categories %}
+                            <option value="{{ category.category_id }}">
+                                {{ category.category_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <label>Campaign Title</label>
+                    <input
+                        type="text"
+                        name="title"
+                        maxlength="160"
+                        placeholder="Enter campaign title"
+                        required
+                    >
+
+                    <label>Campaign Description</label>
+                    <textarea
+                        name="summary"
+                        maxlength="500"
+                        rows="4"
+                        placeholder="Explain your project and its purpose"
+                        required
+                    ></textarea>
+
+                    <label>Funding Goal (₹)</label>
+                    <input
+                        type="number"
+                        name="funding_goal"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="Enter target amount"
+                        required
+                    >
+
+                    <label>Campaign Start Date</label>
+                    <input
+                        type="date"
+                        name="start_date"
+                        required
+                    >
+
+                    <label>Campaign Deadline</label>
+                    <input
+                        type="date"
+                        name="end_date"
+                        required
+                    >
+
+                    <button type="submit">
+                        Submit Campaign for Approval
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <p>
+                    You need to register a startup before creating a campaign.
+                </p>
+
+                <a href="{{ url_for('add_startup') }}">
+                    Register Your Startup
+                </a>
+
+            {% endif %}
+
+            <p class="auth-link">
+                <a href="{{ url_for('entrepreneur_dashboard') }}">
+                    Back to Dashboard
+                </a>
+            </p>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.py[cod]
+.env
+.pytest_cache/
+.DS_Store
+
+# Database dump files (may contain user data)
+*.dump.sql
+database/*_dump.sql

@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FundBridge Reports</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 25px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        h1, h2 {
+            color: #173b57;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 15px;
+        }
+
+        .summary-box {
+            padding: 18px;
+            border-radius: 10px;
+            background: #eef6fb;
+        }
+
+        .summary-box p {
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .value {
+            font-size: 22px;
+            font-weight: bold;
+            color: #246b8e;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+        }
+
+        th {
+            background: #eef3f7;
+        }
+
+        .back-button {
+            display: inline-block;
+            background: #246b8e;
+            color: white;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 7px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+        <h1>FundBridge Reports & Analytics</h1>
+        <p>Database-driven insights into platform activity, funding and fund utilization.</p>
+
+        <a href="{{ url_for('admin_dashboard') }}" class="back-button">
+            Back to Admin Dashboard
+        </a>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="card">
+        <h2>Platform Summary</h2>
+
+        <div class="summary-grid">
+
+            <div class="summary-box">
+                <p>Total Users</p>
+                <div class="value">{{ summary.total_users }}</div>
+            </div>
+
+            <div class="summary-box">
+                <p>Total Campaigns</p>
+                <div class="value">{{ summary.total_campaigns }}</div>
+            </div>
+
+            <div class="summary-box">
+                <p>Total Contributions</p>
+                <div class="value">{{ summary.total_contributions }}</div>
+            </div>
+
+            <div class="summary-box">
+                <p>Successful Funding</p>
+                <div class="value">
+                    ₹{{ "%.2f"|format(summary.total_successful_funding) }}
+                </div>
+            </div>
+
+            <div class="summary-box">
+                <p>Total Recorded Expenses</p>
+                <div class="value">
+                    ₹{{ "%.2f"|format(summary.total_expenses) }}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="card">
+        <h2>User Statistics by Role</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>User Role</th>
+                        <th>Total Users</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for user in user_report %}
+                    <tr>
+                        <td>{{ user.role|title }}</td>
+                        <td>{{ user.total_users }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- CAMPAIGN REPORT -->
+    <div class="card">
+        <h2>Campaign Funding Report</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Campaign</th>
+                        <th>Startup</th>
+                        <th>Goal</th>
+                        <th>Collected</th>
+                        <th>Contributions</th>
+                        <th>Campaign Status</th>
+                        <th>Approval</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for campaign in campaign_report %}
+                    <tr>
+                        <td>{{ campaign.title }}</td>
+                        <td>{{ campaign.startup_name }}</td>
+                        <td>₹{{ "%.2f"|format(campaign.funding_goal) }}</td>
+                        <td>₹{{ "%.2f"|format(campaign.total_collected) }}</td>
+                        <td>{{ campaign.total_contributions }}</td>
+                        <td>{{ campaign.campaign_status|title }}</td>
+                        <td>{{ campaign.approval_status|title }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- TRANSACTIONS -->
+    <div class="card">
+        <h2>Transaction Report</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Transaction Status</th>
+                        <th>Transactions</th>
+                        <th>Contribution Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for transaction in transaction_report %}
+                    <tr>
+                        <td>{{ transaction.transaction_status|title }}</td>
+                        <td>{{ transaction.total_transactions }}</td>
+                        <td>₹{{ "%.2f"|format(transaction.total_amount) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- UTILIZATION -->
+    <div class="card">
+        <h2>Campaign Fund Utilization</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Campaign</th>
+                        <th>Allocated</th>
+                        <th>Expenses Recorded</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in utilization_report %}
+                    <tr>
+                        <td>{{ item.title }}</td>
+                        <td>₹{{ "%.2f"|format(item.total_allocated) }}</td>
+                        <td>₹{{ "%.2f"|format(item.total_expenses) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MILESTONES -->
+    <div class="card">
+        <h2>Milestone Status Report</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Milestone Status</th>
+                        <th>Count</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in milestone_report %}
+                    <tr>
+                        <td>{{ item.milestone_status|replace('_', ' ')|title }}</td>
+                        <td>{{ item.total_milestones }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

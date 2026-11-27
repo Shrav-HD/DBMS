@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FundBridge | Supporting Startup Ideas</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">FundBridge</div>
+
+    <div class="nav-links">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="#campaigns">Explore Campaigns</a>
+
+        {% if session.get('user_id') %}
+            <span class="welcome-user">
+                Hello, {{ session.get('full_name') }}
+            </span>
+
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('auth.logout') }}">Logout</a>
+        {% else %}
+            <a href="{{ url_for('auth.login') }}">Login</a>
+            <a href="{{ url_for('auth.register') }}">Register</a>
+        {% endif %}
+    </div>
+</nav>
+
+<section class="hero">
+    <h1>Ideas Deserve a Chance to Grow.</h1>
+
+    <p>
+        Discover innovative startups and support the ideas
+        that can shape tomorrow.
+    </p>
+
+    <a href="#campaigns" class="btn">Explore Campaigns</a>
+</section>
+
+<section class="campaign-section" id="campaigns">
+
+    <h2>Explore Active Campaigns</h2>
+
+    <p class="section-description">
+        Discover startups and help bring their ideas to life.
+    </p>
+
+    <div class="campaign-container">
+
+        {% for campaign in campaigns %}
+
+        <div class="campaign-card">
+
+            <h3>{{ campaign.title }}</h3>
+
+            <p class="startup-name">
+                By {{ campaign.startup_name }}
+            </p>
+
+            <p class="campaign-description">
+                {{ campaign.summary }}
+            </p>
+
+            <div class="funding-details">
+                <strong>
+                    ₹{{ "%.2f"|format(campaign.collected_amount) }}
+                </strong>
+
+                <span>
+                    raised of ₹{{ "%.2f"|format(campaign.funding_goal) }}
+                </span>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress"
+                     data-progress="{{ campaign.progress_width }}">
+                </div>
+            </div>
+
+            <p class="percentage">
+                {{ campaign.funding_percentage }}% funded
+            </p>
+
+            <p class="deadline">
+                Deadline: {{ campaign.end_date }}
+            </p>
+
+            <a href="{{ url_for('campaign_details', campaign_id=campaign.campaign_id) }}"
+               class="btn">
+                View Details
+            </a>
+
+        </div>
+
+        {% else %}
+
+        <p>No active campaigns are available right now.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<footer>
+    © 2026 FundBridge. Supporting innovation together.
+</footer>
+
+<script>
+    document.querySelectorAll(".progress").forEach(function(bar) {
+        const percentage = bar.dataset.progress;
+        bar.style.width = percentage + "%";
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ campaign.title }} | FundBridge</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">FundBridge</div>
+
+    <div class="nav-links">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('home') }}#campaigns">Explore Campaigns</a>
+
+        {% if session.get('user_id') %}
+            <span class="welcome-user">
+                Hello, {{ session.get('full_name') }}
+            </span>
+            <a href="{{ url_for('auth.logout') }}">Logout</a>
+        {% else %}
+            <a href="{{ url_for('auth.login') }}">Login</a>
+            <a href="{{ url_for('auth.register') }}">Register</a>
+        {% endif %}
+    </div>
+</nav>
+
+<section class="campaign-section">
+
+    <div class="campaign-card">
+
+        <!-- Campaign Category -->
+        <p class="startup-name">
+            {{ campaign.category_name }}
+        </p>
+
+        <!-- Campaign Title -->
+        <h1>{{ campaign.title }}</h1>
+
+        <!-- Startup Name -->
+        <h3 class="startup-name">
+            Startup: {{ campaign.startup_name }}
+        </h3>
+
+        <!-- Campaign Description -->
+        <p class="campaign-description">
+            {{ campaign.summary }}
+        </p>
+
+        <hr>
+
+        <!-- Funding Progress -->
+        <h2>Funding Progress</h2>
+
+        <div class="funding-details">
+            <strong>
+                ₹{{ "%.2f"|format(campaign.collected_amount) }}
+            </strong>
+
+            <span>
+                raised of ₹{{ "%.2f"|format(campaign.funding_goal) }}
+            </span>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress"
+                 data-progress="{{ campaign.progress_width }}">
+            </div>
+        </div>
+
+        <p class="percentage">
+            {{ campaign.funding_percentage }}% funded
+        </p>
+
+        <!-- Campaign Dates -->
+        <p>
+            <strong>Campaign Start:</strong>
+            {{ campaign.start_date }}
+        </p>
+
+        <p>
+            <strong>Campaign Deadline:</strong>
+            {{ campaign.end_date }}
+        </p>
+
+        <hr>
+
+        <!-- Startup Information -->
+        <h2>About the Startup</h2>
+
+        <p>
+            {{ campaign.startup_description }}
+        </p>
+
+        {% if campaign.founded_year %}
+            <p>
+                <strong>Founded:</strong>
+                {{ campaign.founded_year }}
+            </p>
+        {% endif %}
+
+        {% if campaign.website_url %}
+            <p>
+                <strong>Website:</strong>
+
+                <a href="{{ campaign.website_url }}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Visit Startup Website
+                </a>
+            </p>
+        {% endif %}
+
+        <hr>
+
+        <!-- Campaign Action Buttons -->
+        <div class="campaign-detail-actions">
+
+            {% if session.get('role') == 'contributor' %}
+
+                <a href="{{ url_for('contribute', campaign_id=campaign.campaign_id) }}"
+                   class="btn">
+                    Contribute to this Campaign
+                </a>
+
+                <a href="/campaign/{{ campaign.campaign_id }}/transparency"
+                   class="btn">
+                    View Fund Transparency
+                </a>
+
+            {% elif not session.get('user_id') %}
+
+                <a href="{{ url_for('auth.login') }}"
+                   class="btn">
+                    Login to Contribute
+                </a>
+
+            {% endif %}
+
+            <a href="{{ url_for('view_campaign_updates', campaign_id=campaign.campaign_id) }}"
+               class="btn">
+                View Campaign Updates
+            </a>
+
+            <a href="{{ url_for('home') }}"
+               class="btn secondary-campaign-button">
+                Back to Campaigns
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+<footer>
+    © 2026 FundBridge. Supporting innovation together.
+</footer>
+
+<script>
+    document.querySelectorAll(".progress").forEach(function(bar) {
+        const percentage = bar.dataset.progress;
+        bar.style.width = percentage + "%";
+    });
+</script>
+
+</body>
+</html>

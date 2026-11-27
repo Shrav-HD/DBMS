@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Campaign Transparency | FundBridge</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        h1, h2, h3 {
+            color: #173b57;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .summary-box {
+            background: #eef6fb;
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .summary-box p {
+            margin-bottom: 5px;
+            color: #526675;
+        }
+
+        .amount {
+            font-size: 22px;
+            font-weight: bold;
+            color: #216b8e;
+        }
+
+        .milestone {
+            border: 1px solid #e1e7ed;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #e6f2f8;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .progress-track {
+            background: #e5e7eb;
+            height: 12px;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #2c85a8;
+            height: 12px;
+            border-radius: 20px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #eef3f7;
+        }
+
+        .button {
+            display: inline-block;
+            background: #246b8e;
+            color: white;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            margin-top: 10px;
+        }
+
+        .button:hover {
+            background: #174d6b;
+        }
+
+        .muted {
+            color: #687985;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Campaign information -->
+    <div class="card">
+
+        <h1>Campaign Transparency Report</h1>
+
+        <h2>{{ campaign.title }}</h2>
+
+        <p><strong>Startup:</strong> {{ campaign.startup_name }}</p>
+
+        <p>{{ campaign.summary or "No campaign description available." }}</p>
+
+        <a href="{{ url_for('campaign_details', campaign_id=campaign.campaign_id) }}"
+           class="button">
+            Back to Campaign
+        </a>
+
+    </div>
+
+    <!-- Overall summary -->
+    <div class="card">
+
+        <h2>Fund Transparency Overview</h2>
+
+        <div class="summary-grid">
+
+            <div class="summary-box">
+                <p>Campaign Funding Goal</p>
+                <div class="amount">
+                    ₹{{ "%.2f"|format(campaign.funding_goal) }}
+                </div>
+            </div>
+
+            <div class="summary-box">
+                <p>Total Funds Collected</p>
+                <div class="amount">
+                    ₹{{ "%.2f"|format(total_collected) }}
+                </div>
+            </div>
+
+            <div class="summary-box">
+                <p>Total Budget Allocated</p>
+                <div class="amount">
+                    ₹{{ "%.2f"|format(total_allocated) }}
+                </div>
+            </div>
+
+            <div class="summary-box">
+                <p>Total Expenses Recorded</p>
+                <div class="amount">
+                    ₹{{ "%.2f"|format(total_spent) }}
+                </div>
+            </div>
+
+            <div class="summary-box">
+                <p>Remaining Allocated Budget</p>
+                <div class="amount">
+                    ₹{{ "%.2f"|format(remaining_allocated) }}
+                </div>
+            </div>
+
+            <div class="summary-box">
+                <p>Fund Utilization</p>
+                <div class="amount">
+                    {{ "%.1f"|format(utilization_percentage) }}%
+                </div>
+
+                <div class="progress-track" style="margin-top: 10px;">
+                    <div class="progress-fill"
+                         data-percentage="{{ utilization_percentage }}">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Milestone tracking -->
+    <div class="card">
+
+        <h2>Milestone Progress</h2>
+
+        {% if milestones %}
+
+            {% for milestone in milestones %}
+
+                {% set allocated = milestone.allocated_amount|float %}
+                {% set spent = milestone.total_spent|float %}
+                {% set remaining = allocated - spent %}
+                {% set percentage = (spent / allocated * 100) if allocated > 0 else 0 %}
+
+                <div class="milestone">
+
+                    <h3>{{ milestone.milestone_title }}</h3>
+
+                    {% if milestone.description %}
+                        <p>{{ milestone.description }}</p>
+                    {% endif %}
+
+                    <p>
+                        <strong>Status:</strong>
+                        <span class="status">
+                            {{ milestone.milestone_status.replace("_", " ")|title }}
+                        </span>
+                    </p>
+
+                    <p>
+                        <strong>Target Date:</strong>
+                        {{ milestone.target_date or "Not specified" }}
+                    </p>
+
+                    <p>
+                        <strong>Allocated Budget:</strong>
+                        ₹{{ "%.2f"|format(allocated) }}
+                    </p>
+
+                    <p>
+                        <strong>Amount Spent:</strong>
+                        ₹{{ "%.2f"|format(spent) }}
+                    </p>
+
+                    <p>
+                        <strong>Remaining Budget:</strong>
+                        ₹{{ "%.2f"|format(remaining) }}
+                    </p>
+
+                    <div class="progress-track">
+                        <div class="progress-fill"
+                             data-percentage="{{ percentage }}">
+                        </div>
+                    </div>
+
+                    <p class="muted">
+                        {{ "%.1f"|format(percentage) }}% of milestone budget utilized
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No milestones have been created for this campaign yet.</p>
+
+        {% endif %}
+
+    </div>
+
+    <!-- Expense transparency -->
+    <div class="card">
+
+        <h2>Recorded Fund Expenses</h2>
+
+        {% if expenses %}
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Milestone</th>
+                            <th>Expense Description</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                            <th>Receipt Reference</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for expense in expenses %}
+
+                            <tr>
+                                <td>{{ expense.milestone_title }}</td>
+                                <td>{{ expense.expense_description }}</td>
+                                <td>₹{{ "%.2f"|format(expense.amount) }}</td>
+                                <td>{{ expense.expense_date }}</td>
+                                <td>{{ expense.receipt_reference or "Not provided" }}</td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p>
+                No expenses have been recorded yet.
+                Expenses will appear here when the entrepreneur records them.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<script>
+    document.querySelectorAll(".progress-fill").forEach(function(bar) {
+        let percentage = parseFloat(bar.dataset.percentage) || 0;
+
+        percentage = Math.min(Math.max(percentage, 0), 100);
+
+        bar.style.width = percentage + "%";
+    });
+</script>
+
+</body>
+</html>
